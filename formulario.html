@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Informações do convite - CriArte Convites</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    max-width: 600px;
+  }
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+  }
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    box-sizing: border-box;
+  }
+  .checkbox-group,
+  .radio-group {
+    margin-top: 5px;
+  }
+  .dynamic-input {
+    margin-left: 20px;
+    margin-top: 5px;
+  }
+  button {
+    margin-top: 20px;
+    padding: 10px 15px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #linkWhatsapp {
+    margin-top: 20px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>Informações do convite</h1>
+<h3>CriArte Convites</h3>
+
+<form id="conviteForm">
+
+  <label for="referencia">Referência do convite</label>
+  <input type="text" id="referencia" name="referencia" placeholder="Digite o número de referência do convite escolhido no catálogo" required />
+
+  <label for="nomesNoivos">Nome dos noivos</label>
+  <input type="text" id="nomesNoivos" name="nomesNoivos" placeholder="Escreva os nomes na ordem que quer no convite" required />
+
+  <label for="dataCasamento">Data do casamento</label>
+  <input type="date" id="dataCasamento" name="dataCasamento" required />
+
+  <label for="horaCasamento">Horário do casamento</label>
+  <input type="time" id="horaCasamento" name="horaCasamento" required />
+
+  <label for="frase">Frase/Provérbio (opcional)</label>
+  <input type="text" id="frase" name="frase" placeholder="Digite uma frase ou provérbio" />
+
+  <label>Como será o seu casamento?</label>
+  <div class="radio-group">
+    <input type="radio" id="cerimoniaRecepcaoMesmoLocal" name="tipoCasamento" value="Cerimônia e recepção no mesmo local" required />
+    <label for="cerimoniaRecepcaoMesmoLocal">Cerimônia e recepção no mesmo local</label><br />
+
+    <input type="radio" id="somenteReligioso" name="tipoCasamento" value="Somente casamento religioso" />
+    <label for="somenteReligioso">Somente casamento religioso</label><br />
+
+    <input type="radio" id="somenteCivil" name="tipoCasamento" value="Somente casamento civil" />
+    <label for="somenteCivil">Somente casamento civil</label><br />
+
+    <input type="radio" id="cerimoniaRecepcaoLocaisDiferentes" name="tipoCasamento" value="Cerimônia e recepção em locais diferentes" />
+    <label for="cerimoniaRecepcaoLocaisDiferentes">Cerimônia e recepção em locais diferentes</label>
+  </div>
+
+  <label>Quais botões gostaria de acrescentar? (máximo 5)</label>
+  <div class="checkbox-group">
+    <input type="checkbox" id="botaoCerimonia" name="botoes" value="Local da cerimônia" />
+    <label for="botaoCerimonia">Local da cerimônia</label><br />
+
+    <input type="checkbox" id="botaoRecepcao" name="botoes" value="Local da recepção" />
+    <label for="botaoRecepcao">Local da recepção</label><br />
+
+    <input type="checkbox" id="botaoCerimoniaRecepcaoMesmoLocal" name="botoes" value="Cerimônia e recepção no mesmo local" />
+    <label for="botaoCerimoniaRecepcaoMesmoLocal">Cerimônia e recepção no mesmo local</label><br />
+
+    <input type="checkbox" id="botaoConfirmarPresenca" name="botoes" value="Confirmar presença" />
+    <label for="botaoConfirmarPresenca">Confirmar presença</label><br />
+
+    <input type="checkbox" id="botaoListaPresentes" name="botoes" value="Lista de presentes" />
+    <label for="botaoListaPresentes">Lista de presentes</label><br />
+
+    <input type="checkbox" id="botaoPresentePix" name="botoes" value="Presente Pix" />
+    <label for="botaoPresentePix">Presente Pix</label><br />
+
+    <input type="checkbox" id="botaoSiteNoivos" name="botoes" value="Site dos noivos" />
+    <label for="botaoSiteNoivos">Site dos noivos</label>
+  </div>
+
+  <div id="camposDinamicos"></div>
+
+  <label for="infoAdicionais">Informações adicionais</label>
+  <textarea id="infoAdicionais" name="infoAdicionais" rows="4" placeholder="Digite informações adicionais, se desejar"></textarea>
+
+  <button type="submit">Enviar formulário</button>
+</form>
+
+<a id="linkWhatsapp" href="#" target="_blank">Clique aqui para enviar pelo WhatsApp</a>
+
+<script>
+  const checkboxes = document.querySelectorAll('input[name="botoes"]');
+  const camposDinamicos = document.getElementById('camposDinamicos');
+  const form = document.getElementById('conviteForm');
+  const linkWhatsapp = document.getElementById('linkWhatsapp');
+  const maxCheckboxes = 5;
+
+  function atualizarCamposDinamicos() {
+    camposDinamicos.innerHTML = '';
+
+    const selecionados = Array.from(checkboxes).filter(cb => cb.checked);
+    if (selecionados.length > maxCheckboxes) {
+      alert('Você pode escolher no máximo 5 opções.');
+      this.checked = false;
+      return;
+    }
+
+    selecionados.forEach(cb => {
+      const div = document.createElement('div');
+      div.classList.add('dynamic-input');
+
+      const label = document.createElement('label');
+      label.htmlFor = `campo_${cb.id}`;
+      label.textContent = `Informe o texto para "${cb.value}":`;
+      div.appendChild(label);
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = `campo_${cb.id}`;
+      input.name = `campo_${cb.name}_${cb.value.replace(/\s+/g, '')}`;
+      input.placeholder = `Digite as informações para ${cb.value}`;
+      input.required = true;
+
+      div.appendChild(input);
+      camposDinamicos.appendChild(div);
+    });
+  }
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', atualizarCamposDinamicos);
+  });
+
+  form.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    // Validação de limite checkbox
+    const selecionados = Array.from(checkboxes).filter(cb => cb.checked);
+    if (selecionados.length > maxCheckboxes) {
+      alert('Você pode escolher no máximo 5 opções.');
+      return;
+    }
+
+    // Pegar dados do formulário
+    const referencia = form.referencia.value.trim();
+    const nomesNoivos = form.nomesNoivos.value.trim();
+    const dataCasamento = form.dataCasamento.value;
+    const horaCasamento = form.horaCasamento.value;
+    const frase = form.frase.value.trim() || '—';
+    const tipoCasamento = form.tipoCasamento.value;
+    const infoAdicionais = form.infoAdicionais.value.trim() || '—';
+
+    // Dados dos botões e seus textos
+    let botoesInfo = '';
+    selecionados.forEach(cb => {
+      const campoTexto = form[`campo_${cb.name}_${cb.value.replace(/\s+/g, '')}`];
+      const texto = campoTexto ? campoTexto.value.trim() : '';
+      botoesInfo += `\n- ${cb.value}: ${texto || '—'}`;
+    });
+
+    // Montar a mensagem
+    let mensagem = `Informações do convite - CriArte Convites\n\n` +
+      `Referência do convite: ${referencia}\n` +
+      `Nome dos noivos: ${nomesNoivos}\n` +
+      `Data do casamento: ${dataCasamento}\n` +
+      `Horário do casamento: ${horaCasamento}\n` +
+      `Frase/Provérbio: ${frase}\n` +
+      `Como será o casamento: ${tipoCasamento}\n` +
+      `Botões escolhidos:${botoesInfo}\n\n` +
+      `Informações adicionais:\n${infoAdicionais}`;
+
+    // Codificar a mensagem para URL
+    const mensagemURL = encodeURIComponent(mensagem);
+
+    // Seu número já configurado aqui:
+    const seuNumero = '5511942927947';
+
+    const urlWhatsapp = `https://api.whatsapp.com/send?phone=${seuNumero}&text=${mensagemURL}`;
+
+    // Mostrar link para envio
+    linkWhatsapp.href = urlWhatsapp;
+    linkWhatsapp.style.display = 'inline-block';
+    linkWhatsapp.textContent = 'Clique aqui para enviar pelo WhatsApp';
+  });
+</script>
+
+</body>
+</html>
